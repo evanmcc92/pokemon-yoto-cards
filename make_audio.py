@@ -14,6 +14,8 @@ Usage:
     python3 make_audio.py card2 5 --fresh         # brand-new voice takes for track 5 (ignores cache/)
     python3 make_audio.py card2 --stub            # robot-babble test run, no voices needed
     python3 make_audio.py --list-voices           # check the voices in config.py
+    python3 make_audio.py card2 --yoto            # build, and upload each track to Yoto as it finishes
+    python3 make_audio.py card2 4 6 --yoto-only   # upload tracks 4 and 6 from out/ without rebuilding
 
 A card can be named by its folder name, the start of it ("card2"), or just its number ("2").
 Edit config.py for voices, timing and sounds shared by all cards.
@@ -25,6 +27,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import config as C
 import env
+import yoto
 
 SR = 44100  # working sample rate (mono, 16-bit)
 CARDS_DIR = os.path.join(HERE, "cards")
@@ -91,6 +94,9 @@ class Card:
 
     def out_dir(self, stub):
         return os.path.join(self.dir, "out_stub" if stub else "out")
+
+    def mp3(self, num, stub):
+        return os.path.join(self.out_dir(stub), "%02d_%s.mp3" % (num, safe_name(self.tracks[num])))
 
 
 def all_cards():
@@ -555,9 +561,8 @@ def build_track(card, num, stub, tmp, sounds, music):
     raw = os.path.join(tmp, "track%d.wav" % num)
     write_wav(raw, pcm)
     title = card.tracks[num]
-    out_dir = card.out_dir(stub)
-    os.makedirs(out_dir, exist_ok=True)
-    out = os.path.join(out_dir, "%02d_%s.mp3" % (num, safe_name(title)))
+    os.makedirs(card.out_dir(stub), exist_ok=True)
+    out = card.mp3(num, stub)
     encode = ["-ar", "44100", "-ac", "1", "-codec:a", "libmp3lame", "-b:a", "128k", "-metadata", "title=%s" % title,
               "-metadata", "album=%s" % card.title, "-metadata", "track=%d" % num, out]
     if cues:
@@ -670,6 +675,24 @@ def check_card(card, nums):
     return ok
 
 
+def yoto_summary(card, nums, up, built):
+    """What reached Yoto, what didn't, and the command that finishes the job."""
+    print("\nYoto: %r" % card.title)
+    if up.done:
+        print("  uploaded: track %s" % ", ".join(map(str, sorted(up.done))))
+    for n, err in sorted(up.failed.items()):
+        print("  FAILED:   track %d (%s)" % (n, err))
+    not_built = [n for n in nums if n not in built]
+    if not_built:
+        print("  not built (so not uploaded): track %s" % ", ".join(map(str, not_built)))
+    if up.failed:
+        print("Re-upload the failed tracks with:  python3 make_audio.py %s %s --yoto-only"
+              % (card.name, " ".join(map(str, sorted(up.failed)))))
+    if not_built:
+        print("Build and upload the rest with:    python3 make_audio.py %s %s --yoto"
+              % (card.name, " ".join(map(str, not_built))))
+
+
 def main():
     ap = argparse.ArgumentParser(description="Build Yoto card audio. Run --list to see the cards.")
     ap.add_argument("card", nargs="?", help="card folder name, its start (card2), or number (2)")
@@ -679,7 +702,11 @@ def main():
     ap.add_argument("--stub", action="store_true", help="fake voices for testing (-> out_stub/)")
     ap.add_argument("--list-voices", action="store_true")
     ap.add_argument("--fresh", action="store_true", help="regenerate Voicebox lines for these tracks instead of using cache/")
-    a = ap.parse_args()
+    ap.add_argument("--yoto", action="store_true", help="upload each track to the card's Yoto playlist as it finishes")
+    ap.add_argument("--yoto-only", action="store_true", help="upload these tracks' MP3s from out/ to Yoto, no rebuilding")
+    a = ap.parse_intermixed_args()
+    if (a.yoto or a.yoto_only) and a.stub:
+        sys.exit("--yoto can't be used with --stub: stub audio is never uploaded.")
     global FRESH
     FRESH = a.fresh
 
@@ -702,6 +729,17 @@ def main():
         sys.exit("%s has no track %s (tracks: %s)" % (card.name, ", ".join(map(str, bad)), ", ".join(map(str, sorted(card.tracks)))))
     if a.check:
         sys.exit(0 if check_card(card, nums) else 1)
+    if a.yoto_only:
+        missing = [n for n in nums if not os.path.exists(card.mp3(n, False))]
+        if missing:
+            sys.exit("No MP3 yet for track %s (looked in %s). Build with --yoto instead."
+                     % (", ".join(map(str, missing)), os.path.relpath(card.out_dir(False), HERE)))
+        up = yoto.Uploader(card.title)
+        for n in nums:
+            up.add(n, card.tracks[n], card.mp3(n, False))
+        up.finish()
+        yoto_summary(card, nums, up, built=nums)
+        return
 
     unknown = sorted({e[1] for n in nums for e in parse_track(card.script(n)) if e[0] == "say"} - set(C.VOICES))
     if unknown:
@@ -709,12 +747,22 @@ def main():
                  % ", ".join(unknown))
     if not shutil.which("ffmpeg"):
         sys.exit("ffmpeg not found. Install it first (brew install ffmpeg / apt install ffmpeg).")
+    up = yoto.Uploader(card.title) if a.yoto else None   # logs in before building
     print("%s -> %s" % (card.title, os.path.relpath(card.out_dir(a.stub), HERE)))
-    with tempfile.TemporaryDirectory() as tmp:
-        sounds = Sounds(card, tmp)
-        music = Music(card, tmp)
-        for n in nums:
-            build_track(card, n, a.stub, tmp, sounds, music)
+    built = []
+    try:
+        with tempfile.TemporaryDirectory() as tmp:
+            sounds = Sounds(card, tmp)
+            music = Music(card, tmp)
+            for n in nums:
+                out = build_track(card, n, a.stub, tmp, sounds, music)
+                built.append(n)
+                if up:
+                    up.add(n, card.tracks[n], out)
+    finally:
+        if up:
+            up.finish()
+            yoto_summary(card, nums, up, built)
     if sounds.missing:
         print("\nNote: placeholder beeps used for missing sounds: %s\n(add them to sounds/ and rebuild)"
               % ", ".join("%s.mp3" % m for m in sorted(sounds.missing)))
