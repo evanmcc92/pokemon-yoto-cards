@@ -1,0 +1,95 @@
+# Pokémon Pronunciation Guide (Alola, Gen VII)
+
+Copied from a Notion page (its link is NOTION_PRONUNCIATION_ALOLA_URL in .env).
+Source: the Pokémon Pronunciation Guide, Generation VII, on the Pokémon Linguistics Fandom wiki.
+Format: dex number, name (guide respelling) → Voicebox text. make_audio.py reads every line like that in this folder.
+Update: re-save the page here (or edit a line).
+
+- 0722 Rowlet (ROW-let) → <b>Rau-let</b>
+- 0723 Dartrix (DAR-triks) → <b>Dar-triks</b>
+- 0724 Decidueye (dih-SIJ-yoo-eye) → <b>Dih-sij-yoo-eye</b>
+- 0725 Litten (LIT-in) → <b>Lit-in</b>
+- 0726 Torracat (TOHR-uh-kat) → <b>Tohr-uh-kat</b>
+- 0727 Incineroar (in-SIN-uh-rohr) → <b>In-sin-uh-rohr</b>
+- 0728 Popplio (PAHP-lee-oh) → <b>Pahp-lee-oh</b>
+- 0729 Brionne (bree-AHN) → <b>Bree-ahn</b>
+- 0730 Primarina (PREE-muh-REE-nuh) → <b>Pree-muh-ree-nuh</b>
+- 0731 Pikipek (PIK-ee-pek) → <b>Pik-ee-pek</b>
+- 0732 Trumbeak (TRUM-beek) → <b>Trum-beek</b>
+- 0733 Toucannon (too-KAN-in) → <b>Too-kan-in</b>
+- 0734 Yungoos (YUNG-goos) → <b>Yung-goos</b>
+- 0735 Gumshoos (GUM-shooz) → <b>Gum-shooz</b>
+- 0736 Grubbin (GRUB-in) → <b>Grub-in</b>
+- 0737 Charjabug (CHAR-juh-bug) → <b>Char-juh-bug</b>
+- 0738 Vikavolt (VYE-kuh-volt) → <b>Vye-kuh-volt</b>
+- 0739 Crabrawler (krab-RAH-lur) → <b>Krab-rah-lur</b>
+- 0740 Crabominable (krab-AHM-in-uh-bull) → <b>Krab-ahm-in-uh-bull</b>
+- 0741 Oricorio (ohr-ih-KOHR-ee-oh) → <b>Ohr-ih-kohr-ee-oh</b>
+- 0742 Cutiefly (KYOO-tee-fly) → <b>Kyoo-tee-fly</b>
+- 0743 Ribombee (rih-BAHM-bee) → <b>Rih-bahm-bee</b>
+- 0744 Rockruff (RAHK-ruff) → <b>Rahk-ruff</b>
+- 0745 Lycanroc (LYE-kin-rahk) → <b>Lye-kin-rahk</b>
+- 0746 Wishiwashi (WISH-ee-wash-ee) → <b>Wish-ee-wash-ee</b>
+- 0747 Mareanie (muh-REE-nee) → <b>Muh-ree-nee</b>
+- 0748 Toxapex (TAHKS-uh-peks) → <b>Tahks-uh-peks</b>
+- 0749 Mudbray (MUD-bray) → <b>Mud-bray</b>
+- 0750 Mudsdale (MUDZ-dale) → <b>Mudz-dale</b>
+- 0751 Dewpider (DOO-pih-durr) → <b>Doo-pih-durr</b>
+- 0752 Araquanid (uh-RA-kwuh-nid) → <b>Uh-ra-kwuh-nid</b>
+- 0753 Fomantis (foh-MAN-tiss) → <b>Foh-man-tiss</b>
+- 0754 Lurantis (lur-AN-tiss) → <b>Lur-an-tiss</b>
+- 0755 Morelull (MOHR-uh-lull) → <b>Mohr-uh-lull</b>
+- 0756 Shiinotic (shee-NAH-tik) → <b>Shee-nah-tik</b>
+- 0757 Salandit (suh-LAN-dit) → <b>Suh-lan-dit</b>
+- 0758 Salazzle (suh-LAZ-ull) → <b>Suh-laz-ull</b>
+- 0759 Stufful (STUH-full) → <b>Stuh-full</b>
+- 0760 Bewear (buh-WEHR) → <b>Buh-wehr</b>
+- 0761 Bounsweet (BOWN-sweet) → <b>Bown-sweet</b>
+- 0762 Steenee (STEE-nee) → <b>Stee-nee</b>
+- 0763 Tsareena (zah-REE-nuh) → <b>Zah-ree-nuh</b>
+- 0764 Comfey (KUM-fay) → <b>Kum-fay</b>
+- 0765 Oranguru (uh-RANG-guh-roo) → <b>Uh-rang-guh-roo</b>
+- 0766 Passimian (pass-SIM-ee-un) → <b>Pass-sim-ee-un</b>
+- 0767 Wimpod (WIM-pahd) → <b>Wim-pahd</b>
+- 0768 Golisopod (guh-LYE-soh-pahd) → <b>Guh-lye-soh-pahd</b>
+- 0769 Sandygast (SAND-ee-gast) → <b>Sand-ee-gast</b>
+- 0770 Palossand (PAL-uh-sand) → <b>Pal-uh-sand</b>
+- 0771 Pyukumuku (PYOO-koo-MOO-koo) → <b>Pyoo-koo-moo-koo</b>
+- 0772 Type: Null (type-NULL) → <b>Type Null</b>
+- 0773 Silvally (sill-VAL-eye) → <b>Sill-val-eye</b>
+- 0774 Minior (MIN-ee-ohr) → <b>Min-ee-ohr</b>
+- 0775 Komala (ko-MAH-luh) → <b>Ko-mah-luh</b>
+- 0776 Turtonator (TURR-tuh-nay-turr) → <b>Turr-tuh-nay-turr</b>
+- 0777 Togedemaru (TOH-geh-deh-MAR-oo) → <b>Toh-geh-deh-mar-oo</b>
+- 0778 Mimikyu (MEE-mee-kyoo) → <b>Mee-mee-kyoo</b>
+- 0779 Bruxish (BRUK-sish) → <b>Bruk-sish</b>
+- 0780 Drampa (DRAM-puh) → <b>Dram-puh</b>
+- 0781 Dhelmise (dell-MIZE) → <b>Dell-mize</b>
+- 0782 Jangmo-o (jang-MOH-oh) → <b>Jang-moh-oh</b>
+- 0783 Hakamo-o (HAH-kuh-MOH-oh) → <b>Hah-kuh-moh-oh</b>
+- 0784 Kommo-o (koh-MOH-oh) → <b>Koh-moh-oh</b>
+- 0785 Tapu Koko (TAH-poo-KOH-koh) → <b>Tah-poo Koh-koh</b>
+- 0786 Tapu Lele (TAH-poo-LAY-lay) → <b>Tah-poo Lay-lay</b>
+- 0787 Tapu Bulu (TAH-poo-BOO-loo) → <b>Tah-poo Boo-loo</b>
+- 0788 Tapu Fini (TAH-poo-FEE-nee) → <b>Tah-poo Fee-nee</b>
+- 0789 Cosmog (KAHZ-mahg) → <b>Kahz-mahg</b>
+- 0790 Cosmoem (KAHZ-moh-em) → <b>Kahz-moh-em</b>
+- 0791 Solgaleo (SOHL-guh-LAY-oh) → <b>Sohl-guh-lay-oh</b>
+- 0792 Lunala (loo-NAH-luh) → <b>Loo-nah-luh</b>
+- 0793 Nihilego (NYE-uh-LEE-goh) → <b>Nye-uh-lee-goh</b>
+- 0794 Buzzwole (BUZZ-wohl) → <b>Buzz-wohl</b>
+- 0795 Pheromosa (FAIR-uh-MOH-suh) → <b>Fair-uh-moh-suh</b>
+- 0796 Xurkitree (ZURR-kih-tree) → <b>Zurr-kih-tree</b>
+- 0797 Celesteela (SELL-uh-STEEL-uh) → <b>Sell-uh-steel-uh</b>
+- 0798 Kartana (kar-TAH-nuh) → <b>Kar-tah-nuh</b>
+- 0799 Guzzlord (GUZZ-lord) → <b>Guzz-lord</b>
+- 0800 Necrozma (neh-KROHZ-muh) → <b>Neh-krohz-muh</b>
+- 0801 Magearna (muh-GEER-nuh) → <b>Muh-geer-nuh</b>
+- 0802 Marshadow (MAR-shad-oh) → <b>Mar-shad-oh</b>
+- 0803 Poipole (POY-pohl) → <b>Poy-pohl</b>
+- 0804 Naganadel (NAH-guh-NAH-dull) → <b>Nah-guh-nah-dull</b>
+- 0805 Stakataka (STAK-uh-TAK-uh) → <b>Stak-uh-tak-uh</b>
+- 0806 Blacephalon (bluh-SEF-uh-lahn) → <b>Bluh-sef-uh-lahn</b>
+- 0807 Zeraora (ZEHR-uh-OHR-uh) → <b>Zehr-uh-ohr-uh</b>
+- 0808 Meltan (MELL-tan) → <b>Mell-tan</b>
+- 0809 Melmetal (MELL-met-ull) → <b>Mell-met-ull</b>

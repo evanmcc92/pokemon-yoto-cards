@@ -1,0 +1,26 @@
+# Your own links and settings (template: .env.example)
+.env
+
+# Your cards: scripts, card.json, imported pages and built MP3s all stay local
+cards/
+
+# Audio files (sound effects, cries, music)
+*.wav
+*.mp3
+*.m4a
+*.ogg
+
+# Voicebox takes cache (big, machine-specific; regenerated on demand)
+cache/
+
+# Python / OS / editor
+__pycache__/
+*.pyc
+.venv/
+venv/
+.DS_Store
+.vscode/
+.idea/
+
+# Archives (e.g. downloaded soundtrack zips)
+*.zip
