@@ -40,6 +40,7 @@ The importer also keeps a local copy of each page as `cards/<card>/source.md`, w
     make_audio.py      builds a card's MP3s
     import_card.py     turns a card's Notion page into a card folder
     env.py             reads/writes .env
+    yoto.py            uploads tracks to your Yoto library (--yoto)
     .env               your own links, not in git (template: .env.example)
     sounds/            shared sounds for every card
       effects/         sound effects (bzzt.mp3, ring.mp3, zap.mp3...)
@@ -84,7 +85,30 @@ The importer also keeps a local copy of each page as `cards/<card>/source.md`, w
        python3 make_audio.py card3 --stub     # robot-babble test run, no Voicebox needed -> out_stub/
 
    A card can be named by folder (`card3_something`), its start (`card3`), or just `3`. `python3 make_audio.py --list` shows them.
-6. Upload the MP3s to the Yoto app in order, one per track.
+6. Upload the MP3s to the Yoto app in order, one per track, or add `--yoto` to step 5 to have it done for you
+   (see "Uploading to Yoto").
+
+## Uploading to Yoto
+Add `--yoto` to a build and each track is uploaded to your Yoto library as soon as it's finished, while the next
+one is being made:
+
+    python3 make_audio.py card3 --yoto            # build every track, uploading as it goes
+    python3 make_audio.py card3 4 6 --yoto        # rebuild tracks 4 and 6 and replace just those on Yoto
+    python3 make_audio.py card3 4 6 --yoto-only   # upload tracks 4 and 6 from out/ without rebuilding
+
+**Setup, once:** make a free public client at [dashboard.yoto.dev](https://dashboard.yoto.dev/) and put its
+client ID in `.env` as `YOTO_CLIENT_ID=...`. The first `--yoto` run prints a link; open it and approve. The login is
+kept in `.yoto_token.json` (not in git), so later runs don't ask again.
+
+**How it finds the playlist:** by name. It uses the playlist in your library titled exactly like the card's `title`
+in card.json, and creates it with the first upload if there isn't one. Rename the title and you get a new playlist
+(delete the old one in the app). If two playlists share the name it stops and asks you to remove one.
+Each track has its own slot (track 4 is always slot 4); uploading a track replaces that slot and keeps the rest.
+The playlist is saved after every track, so it fills in as the build goes.
+
+**If something fails**, the build carries on (your MP3s are always saved in `out/`) and the end of the run lists
+what reached Yoto and prints the command to finish the rest. Logging in and finding the playlist happen before
+anything is built, so a login problem stops the run straight away. `--yoto` can't be used with `--stub`.
 
 ## Script markers
 `SPEAKER:` starts a voice (ROTOM, KUKUI, OAK; a new character needs a line in config.py `VOICES` and a Voicebox profile).

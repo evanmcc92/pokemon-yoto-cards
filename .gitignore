@@ -1,6 +1,9 @@
 # Your own links and settings (template: .env.example)
 .env
 
+# Yoto login token (make_audio.py --yoto)
+.yoto_token.json
+
 # Your cards: scripts, card.json, imported pages and built MP3s all stay local
 cards/
 
