@@ -96,9 +96,9 @@ one is being made:
     python3 make_audio.py card3 4 6 --yoto        # rebuild tracks 4 and 6 and replace just those on Yoto
     python3 make_audio.py card3 4 6 --yoto-only   # upload tracks 4 and 6 from out/ without rebuilding
 
-**Setup, once:** make a free public client at [dashboard.yoto.dev](https://dashboard.yoto.dev/) and put its
-client ID in `.env` as `YOTO_CLIENT_ID=...`. The first `--yoto` run prints a link; open it and approve. The login is
-kept in `.yoto_token.json` (not in git), so later runs don't ask again.
+**Setup, once:** make a free client at [dashboard.yoto.dev](https://dashboard.yoto.dev/) and put its
+client ID in `.env` as `YOTO_CLIENT_ID=...` (a Confidential client also needs `YOTO_CLIENT_SECRET=...`). On that client, add `http://127.0.0.1:8787/callback` as a callback URL.
+The first `--yoto` run opens Yoto's login in your browser; log in and approve. The login is kept in `.yoto_token.json` (not in git), so later runs don't ask again.
 
 **How it finds the playlist:** by name. It uses the playlist in your library titled exactly like the card's `title`
 in card.json, and creates it with the first upload if there isn't one. Rename the title and you get a new playlist

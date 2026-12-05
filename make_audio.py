@@ -734,7 +734,7 @@ def main():
         if missing:
             sys.exit("No MP3 yet for track %s (looked in %s). Build with --yoto instead."
                      % (", ".join(map(str, missing)), os.path.relpath(card.out_dir(False), HERE)))
-        up = yoto.Uploader(env.get("YOTO_CLIENT_ID"), card.title)
+        up = yoto.Uploader(card.title)
         try:
             for n in nums:
                 up.add(n, card.tracks[n], card.mp3(n, False))
@@ -749,7 +749,7 @@ def main():
                  % ", ".join(unknown))
     if not shutil.which("ffmpeg"):
         sys.exit("ffmpeg not found. Install it first (brew install ffmpeg / apt install ffmpeg).")
-    up = yoto.Uploader(env.get("YOTO_CLIENT_ID"), card.title) if a.yoto else None   # logs in before building
+    up = yoto.Uploader(card.title) if a.yoto else None   # logs in before building
     print("%s -> %s" % (card.title, os.path.relpath(card.out_dir(a.stub), HERE)))
     built = []
     try:

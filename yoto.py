@@ -4,14 +4,16 @@ The playlist is found by name: the one in your Yoto library titled exactly like 
 None yet -> it's created with the first upload. Each finished track replaces its own slot (track 4 -> slot 4)
 and the playlist is saved after every track, so it fills in as the build goes. Nothing is stored locally
 except the login token (.yoto_token.json, not in git). Uses the Yoto API (yoto.dev); no extra packages."""
-import hashlib, json, os, queue, threading, time, urllib.error, urllib.parse, urllib.request
+import base64, hashlib, http.server, json, os, queue, secrets, threading, time, urllib.error, urllib.parse, urllib.request
+import webbrowser
 
 import env
 
 TOKEN_PATH = os.path.join(env.HERE, ".yoto_token.json")
 AUTH = "https://login.yotoplay.com"
 API = "https://api.yotoplay.com"
-SCOPE = "openid profile offline_access user:content:view user:content:manage"
+SCOPE = "offline_access user:content:view user:content:manage"
+CALLBACK = "http://127.0.0.1:8787/callback"   # must be registered on your client at dashboard.yoto.dev
 DEFAULT_ICON = "yoto:#aUm9i3ex3qqAMYBv-i-O-pYMKuMJGICtR3Vhf289u2Q"   # Yoto's default track icon
 TRANSCODE_WAIT = 300   # seconds to wait for Yoto to finish converting one track
 TRANSCODE_POLL = 2
@@ -41,14 +43,15 @@ def _http(method, url, data=None, headers=None, form=False, timeout=60):
     except urllib.error.HTTPError as e:
         raw = e.read()
         try:
-            err = json.loads(raw).get("error")
+            payload = json.loads(raw)
         except ValueError:
-            err = None
-        # OAuth errors look like {"error": "authorization_pending"}, API errors like {"error": {"code", "message"}}
+            payload = {}
+        err = payload.get("error")
+        # login errors look like {"error": "access_denied", "error_description": ...}, API errors like {"error": {"code", "message"}}
         if isinstance(err, dict):
             code, msg = err.get("code"), err.get("message") or err.get("code")
         else:
-            code, msg = err, err
+            code, msg = err, " - ".join(filter(None, [err, payload.get("error_description")]))
         raise YotoError("%s %s -> HTTP %d: %s" % (method, url.split("?")[0], e.code, msg or raw[:200].decode("utf-8", "replace")),
                         status=e.code, code=code)
     except urllib.error.URLError as e:
@@ -61,8 +64,8 @@ def _http(method, url, data=None, headers=None, form=False, timeout=60):
 
 # ---------------------------------------------------------------- login
 class Client:
-    def __init__(self, client_id):
-        self.client_id = client_id
+    def __init__(self, client_id, client_secret=None):
+        self.client_id, self.client_secret = client_id, client_secret
         self.token = None
         self.lock = threading.Lock()
 
@@ -82,7 +85,7 @@ class Client:
                 if e.status not in (400, 401, 403):
                     raise
                 print("Your saved Yoto login has expired; logging in again.")
-        self._device_login()
+        self._browser_login()
 
     def _save(self, resp, old_refresh=None):
         self.token = {"access_token": resp["access_token"],
@@ -94,34 +97,58 @@ class Client:
             json.dump(self.token, f)
 
     def _refresh(self, refresh_token):
-        resp = _http("POST", AUTH + "/oauth/token", form=True, data={
-            "grant_type": "refresh_token", "client_id": self.client_id, "refresh_token": refresh_token})
-        self._save(resp, refresh_token)
+        self._save(self._token_request(grant_type="refresh_token", refresh_token=refresh_token), refresh_token)
 
-    def _device_login(self):
-        d = _http("POST", AUTH + "/oauth/device/code", form=True, data={
-            "client_id": self.client_id, "scope": SCOPE, "audience": API})
-        print("\nTo let this script upload to your Yoto account, open this link and approve it:\n  %s\n"
-              "(if it asks for a code, enter %s)\nWaiting..." % (d.get("verification_uri_complete") or d["verification_uri"], d["user_code"]))
-        interval = int(d.get("interval", 5))
-        deadline = time.time() + int(d.get("expires_in", 600))
-        while time.time() < deadline:
-            time.sleep(interval)
-            try:
-                resp = _http("POST", AUTH + "/oauth/token", form=True, data={
-                    "grant_type": "urn:ietf:params:oauth:grant-type:device_code",
-                    "device_code": d["device_code"], "client_id": self.client_id})
-            except YotoError as e:
-                if e.code == "authorization_pending":
-                    continue
-                if e.code == "slow_down":
-                    interval += 5
-                    continue
-                raise
-            self._save(resp)
-            print("Logged in to Yoto.")
-            return
-        raise YotoError("The Yoto login link expired before it was approved. Run again to get a new one.")
+    def _token_request(self, **fields):
+        fields["client_id"] = self.client_id
+        if self.client_secret:   # only Confidential clients have one
+            fields["client_secret"] = self.client_secret
+        return _http("POST", AUTH + "/oauth/token", form=True, data=fields)
+
+    def _browser_login(self):
+        """Yoto's login for scripts: you approve in the browser, which hands a code back to CALLBACK on this computer."""
+        verifier = secrets.token_urlsafe(64)
+        challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).decode().rstrip("=")
+        state = secrets.token_urlsafe(16)
+        url = AUTH + "/authorize?" + urllib.parse.urlencode({
+            "audience": API, "scope": SCOPE, "response_type": "code", "client_id": self.client_id,
+            "code_challenge": challenge, "code_challenge_method": "S256", "redirect_uri": CALLBACK, "state": state})
+        got = {}
+
+        class Handler(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):
+                q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+                if q.get("state", [None])[0] == state:
+                    got.update({k: v[0] for k, v in q.items()})
+                self.send_response(200)
+                self.send_header("Content-Type", "text/plain; charset=utf-8")
+                self.end_headers()
+                self.wfile.write(b"Done. You can close this tab and go back to the terminal.")
+
+            def log_message(self, *args):
+                pass
+
+        parsed = urllib.parse.urlparse(CALLBACK)
+        server = http.server.HTTPServer((parsed.hostname, parsed.port), Handler)
+        server.timeout = 5
+        print("\nLog in to Yoto in your browser to let this script upload (once). If it doesn't open, go to:\n  %s\n" % url)
+        webbrowser.open(url)
+        deadline = time.time() + 300
+        while not got and time.time() < deadline:   # wait for the browser to come back with the code
+            server.handle_request()
+        server.server_close()
+        if "code" not in got:
+            raise YotoError("Yoto login didn't finish%s" % (": " + got.get("error_description", got["error"]) if "error" in got else ""))
+        try:
+            resp = self._token_request(grant_type="authorization_code", code_verifier=verifier,
+                                       code=got["code"], redirect_uri=CALLBACK)
+        except YotoError as e:
+            if e.status == 401:
+                raise YotoError("Yoto refused the client ID%s. A Confidential client needs YOTO_CLIENT_SECRET in .env "
+                                "as well. (%s)" % (" and secret" if self.client_secret else "", e))
+            raise
+        self._save(resp)
+        print("Logged in to Yoto.")
 
     def access_token(self):
         with self.lock:
@@ -205,11 +232,12 @@ class Playlist:
 class Uploader:
     """Uploads tracks one at a time in the background while the build carries on."""
 
-    def __init__(self, client_id, card_title):
+    def __init__(self, card_title):
+        client_id = env.get("YOTO_CLIENT_ID")
         if not client_id:
             raise SystemExit("--yoto needs YOTO_CLIENT_ID in .env. Make a free public client at "
                              "https://dashboard.yoto.dev/ and copy its client ID (see README, Uploading to Yoto).")
-        client = Client(client_id)
+        client = Client(client_id, env.get("YOTO_CLIENT_SECRET"))
         try:
             client.login()
             self.playlist = Playlist(client, card_title)
