@@ -735,12 +735,10 @@ def main():
             sys.exit("No MP3 yet for track %s (looked in %s). Build with --yoto instead."
                      % (", ".join(map(str, missing)), os.path.relpath(card.out_dir(False), HERE)))
         up = yoto.Uploader(card.title)
-        try:
-            for n in nums:
-                up.add(n, card.tracks[n], card.mp3(n, False))
-        finally:
-            up.finish()
-            yoto_summary(card, nums, up, built=nums)
+        for n in nums:
+            up.add(n, card.tracks[n], card.mp3(n, False))
+        up.finish()
+        yoto_summary(card, nums, up, built=nums)
         return
 
     unknown = sorted({e[1] for n in nums for e in parse_track(card.script(n)) if e[0] == "say"} - set(C.VOICES))
